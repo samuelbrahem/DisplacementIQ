@@ -8,6 +8,8 @@ CREATE TABLE "alerts" (
 	"industry_code" varchar(16),
 	"metric_value" double precision,
 	"threshold" double precision,
+	"evidence" jsonb,
+	"recommendations" jsonb,
 	"is_active" boolean DEFAULT true,
 	"created_at" timestamp DEFAULT now(),
 	"resolved_at" timestamp

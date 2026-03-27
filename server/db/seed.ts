@@ -279,17 +279,154 @@ async function seed() {
   }
   console.log(`Seeded ${programs.length} retraining programs.`);
 
-  // ── Alerts (generated from risk data + employment trends) ──
+  // ── Alerts with evidence + recommendations ──
   console.log('Seeding alerts...');
   const alertData = [
-    { cityId, type: 'risk_threshold', severity: 'critical', title: 'Wholesale & Retail Trade: Critical Displacement Risk', message: 'Retail trade risk score of 7.8/10 — the highest in Vancouver. Self-checkout, AI inventory management, and e-commerce are projected to displace 62% of roles in this sector. 233,600 workers affected. Recommend prioritizing retraining programs for cashiers and retail salespersons.', industryCode: 'TRADE', metricValue: 7.8, threshold: 7.0 },
-    { cityId, type: 'risk_threshold', severity: 'critical', title: 'Business Support Services: High Automation Risk', message: 'Administrative and support roles score 7.5/10 for AI displacement risk. Document processing, scheduling, and data entry are being rapidly automated. 50,100 workers at risk. AI tools like automated scheduling, document processing, and virtual assistants are already reducing headcount in this sector.', industryCode: 'BUSSUP', metricValue: 7.5, threshold: 7.0 },
-    { cityId, type: 'risk_threshold', severity: 'critical', title: 'Manufacturing: Robotics and AI Displacement', message: 'Manufacturing risk score 7.2/10. Robotics and automated warehousing continue to reduce jobs. Vancouver\'s 99,000 manufacturing workers face significant near-term displacement, particularly material handlers and assembly workers.', industryCode: 'MANUF', metricValue: 7.2, threshold: 7.0 },
-    { cityId, type: 'risk_threshold', severity: 'warning', title: 'Accommodation & Food Services: Kiosk and AI Ordering Impact', message: 'Food services risk score 6.9/10. Automated ordering kiosks, robotic food prep, and AI scheduling reducing staffing needs for 107,800 workers. Counter service and kitchen helper roles most exposed.', industryCode: 'ACCOM', metricValue: 6.9, threshold: 6.5 },
-    { cityId, type: 'risk_threshold', severity: 'warning', title: 'Transportation: Autonomous Vehicle Disruption Horizon', message: 'Transportation risk score 6.5/10. While full autonomous deployment is 5-10 years out, port automation and warehouse robotics are affecting Vancouver\'s 97,000 transport workers now. Truck drivers and delivery workers face medium-term displacement.', industryCode: 'TRANSP', metricValue: 6.5, threshold: 6.5 },
-    { cityId, type: 'employment_decline', severity: 'warning', title: 'Retail Employment Declining: -10% in 10 Months', message: 'Vancouver wholesale & retail trade employment dropped from 259,000 (Mar 2025) to 233,600 (Feb 2026) — a 9.8% decline. This is the steepest drop of any sector, consistent with AI displacement models.', industryCode: 'TRADE', metricValue: -9.8, threshold: -5.0 },
-    { cityId, type: 'employment_decline', severity: 'info', title: 'Utilities Sector Shrinking Rapidly', message: 'Utilities employment in Vancouver fell from 8,300 to 4,700 (Feb 2026) — a 43% decline. Smart grid technology and remote monitoring reducing field workers. Very small total employment but dramatic percentage change.', industryCode: 'UTIL', metricValue: -43.0, threshold: -10.0 },
-    { cityId, type: 'unemployment_spike', severity: 'warning', title: 'Unemployment Peaked at 6.5% in December 2025', message: 'Vancouver CMA unemployment reached 6.5% in Dec 2025, the highest in the trailing 12 months. It has since recovered to 5.8% (Feb 2026) but remains elevated compared to pre-2025 levels.', industryCode: null, metricValue: 6.5, threshold: 6.0 },
+    {
+      cityId, type: 'risk_threshold', severity: 'critical', industryCode: 'TRADE', metricValue: 7.8, threshold: 7.0,
+      title: 'Wholesale & Retail Trade: Critical Displacement Risk (7.8/10)',
+      message: 'The retail sector in Vancouver has the highest AI displacement risk score. Employment has already declined 9.8% in 10 months, driven by self-checkout expansion, automated inventory systems (e.g., Walmart\'s Symbotic, Amazon Go), and AI-driven e-commerce personalization replacing in-store advisors.',
+      evidence: JSON.stringify([
+        { label: 'Current employment', value: '233,600 workers', source: 'StatCan 14-10-0467, Feb 2026' },
+        { label: 'Employment 10 months ago', value: '259,000 workers', source: 'StatCan 14-10-0467, Mar 2025' },
+        { label: 'Change', value: '-25,400 jobs (-9.8%)', source: 'Calculated' },
+        { label: 'Most vulnerable NOC', value: 'Cashiers (64100) — median wage $16.75/hr', source: 'NOC 2021 + StatCan wages' },
+        { label: 'AI tools driving displacement', value: 'Self-checkout (NCR, Diebold Nixdorf), Amazon Just Walk Out, AI inventory (Blue Yonder, Symbotic), chatbot customer service', source: 'Industry analysis' },
+        { label: 'Frey & Osborne automation probability', value: '97% for cashiers, 92% for retail salespersons', source: 'Oxford Martin School, 2013 (updated 2024)' },
+      ]),
+      recommendations: JSON.stringify([
+        { type: 'retraining', title: 'Enrol displaced cashiers in Digital Marketing Certificate', provider: 'BCIT', duration: '6-9 months', cost: '$3,000-$4,500', rationale: 'Retail workers have customer-facing and sales skills that transfer directly to digital marketing roles. Median wage increase: $16.75 → $33.65/hr.' },
+        { type: 'retraining', title: 'WorkBC STEP (Skills Training for Employment)', provider: 'WorkBC', duration: '12-52 weeks', cost: 'Free (government-funded)', rationale: 'Fully funded individual training plans for unemployed workers. Closest WorkBC centre: 4946 Canada Way, Burnaby.' },
+        { type: 'retraining', title: 'Applied Data Analytics Certificate', provider: 'BCIT', duration: '12 months part-time', cost: '$4,000-$6,000', rationale: 'Retail data analysis is growing even as floor jobs shrink. Workers can transition to merchandising analytics, demand forecasting roles.' },
+        { type: 'funding', title: 'StrongerBC Future Skills Grant', provider: 'BC Government', cost: 'Covers up to $3,500', rationale: 'Covers most of the cost of BCIT or Langara certificates. Eligible for all programs listed above.' },
+        { type: 'policy', title: 'Recommend City Council: Retail Transition Task Force', rationale: 'Create a dedicated working group with BCIT, WorkBC, and Vancouver retail employers to coordinate retraining pipelines before displacement accelerates.' },
+      ]),
+    },
+    {
+      cityId, type: 'risk_threshold', severity: 'critical', industryCode: 'BUSSUP', metricValue: 7.5, threshold: 7.0,
+      title: 'Business Support Services: Administrative Roles Automating Rapidly (7.5/10)',
+      message: 'AI document processing (DocuSign AI, Adobe Acrobat AI), automated scheduling (Calendly AI, x.ai), and virtual assistants (Microsoft Copilot, Google Gemini in Workspace) are eliminating administrative tasks faster than any other sector. Employment dropped from 57,300 to 50,100 in 10 months.',
+      evidence: JSON.stringify([
+        { label: 'Current employment', value: '50,100 workers', source: 'StatCan 14-10-0467, Feb 2026' },
+        { label: 'Employment 10 months ago', value: '57,300 workers', source: 'StatCan 14-10-0467, Mar 2025' },
+        { label: 'Change', value: '-7,200 jobs (-12.6%)', source: 'Calculated' },
+        { label: 'Most vulnerable NOCs', value: 'General office support (14100, $22/hr), Receptionists (14101, $19.50/hr), Admin assistants (13110, $26/hr)', source: 'NOC 2021' },
+        { label: 'AI tools driving displacement', value: 'Microsoft Copilot (document drafting), ChatGPT (email/correspondence), Calendly/x.ai (scheduling), UiPath/Blue Prism (RPA for data entry)', source: 'Industry analysis' },
+        { label: 'McKinsey estimate', value: '56% of admin tasks automatable with current AI', source: 'McKinsey Global Institute, 2024 update' },
+      ]),
+      recommendations: JSON.stringify([
+        { type: 'retraining', title: 'Project Management Associate Certificate', provider: 'BCIT', duration: '6-9 months', cost: '$3,000-$4,500', rationale: 'Admin workers have organizational skills that map to PM roles. Move from executing tasks to managing projects. Wage increase: $22 → $40+/hr.' },
+        { type: 'retraining', title: 'Professional Bookkeeper Certificate', provider: 'Langara College', duration: '6-9 months', cost: 'Up to $3,500 (StrongerBC eligible)', rationale: 'For admin workers with finance exposure — structured credential path to accounting careers.' },
+        { type: 'retraining', title: 'UX Design Certificate', provider: 'BCIT', duration: '6-9 months', cost: '$3,000-$4,500', rationale: 'Admin workers who handled internal tools/processes can transition to designing better ones. Growing demand in Vancouver tech sector.' },
+        { type: 'funding', title: 'BC Employer Training Grant', provider: 'WorkBC', cost: 'Up to $8,000/employee (gov covers 80%)', rationale: 'For workers still employed — employers can upskill admin staff into higher-value roles before displacement hits.' },
+        { type: 'policy', title: 'Recommend: AI Transition Support for Small Businesses', rationale: 'Most admin workers are in SMBs. City should partner with WorkBC to proactively reach SMB employers about upskilling grants before they lay off admin staff.' },
+      ]),
+    },
+    {
+      cityId, type: 'risk_threshold', severity: 'critical', industryCode: 'MANUF', metricValue: 7.2, threshold: 7.0,
+      title: 'Manufacturing: Warehouse Robotics Accelerating Job Losses (7.2/10)',
+      message: 'Vancouver\'s manufacturing sector — concentrated in food processing, wood products, and light assembly — is seeing rapid adoption of warehouse robotics (Amazon Robotics, Locus Robotics) and automated quality inspection (Cognex, Landing AI). Material handlers and assembly workers are the most exposed occupations.',
+      evidence: JSON.stringify([
+        { label: 'Current employment', value: '99,000 workers', source: 'StatCan 14-10-0467, Feb 2026' },
+        { label: 'Peak in 2025', value: '111,700 workers (Oct 2025)', source: 'StatCan 14-10-0467' },
+        { label: 'Change from peak', value: '-12,700 jobs (-11.4%) in 4 months', source: 'Calculated' },
+        { label: 'Most vulnerable NOC', value: 'Material handlers (75101) — median wage $20/hr', source: 'NOC 2021' },
+        { label: 'AI/robotics driving displacement', value: 'Amazon Robotics (Kiva), Locus Robotics (warehouse picking), Cognex (visual inspection), Bright Machines (assembly)', source: 'Industry analysis' },
+        { label: 'Average hourly wage in sector', value: '$31.71/hr (BC, 2025)', source: 'StatCan 14-10-0417' },
+      ]),
+      recommendations: JSON.stringify([
+        { type: 'retraining', title: 'Trades Discovery — General', provider: 'BCIT', duration: '20 weeks full-time', cost: '$3,200', rationale: 'Manufacturing workers have mechanical aptitude. Trades discovery lets them explore electrical, plumbing, carpentry — all growing sectors with lower automation risk.' },
+        { type: 'retraining', title: 'Apprentice Services (Electrical/HVAC)', provider: 'WorkBC / SkilledTradesBC', duration: '2-5 years', cost: 'Free supports', rationale: 'Red Seal trades pay $35+/hr with very low automation risk (3.5/10). Long path but high job security.' },
+        { type: 'retraining', title: 'Cloud Computing Associate Certificate', provider: 'BCIT', duration: '6-12 months', cost: '$3,000-$5,000', rationale: 'For manufacturing workers interested in tech — industrial IoT and cloud-connected factory systems need technicians who understand both worlds.' },
+        { type: 'funding', title: 'Sectoral Workforce Solutions Program', provider: 'ESDC (Federal)', cost: 'Free', rationale: 'Federal program specifically for reskilling in key sectors. Manufacturing is a priority sector.' },
+        { type: 'policy', title: 'Recommend: Manufacturing Transition Hub', rationale: 'Partner with port/logistics employers and BCIT to create a dedicated pipeline from displaced manufacturing workers to trades apprenticeships.' },
+      ]),
+    },
+    {
+      cityId, type: 'risk_threshold', severity: 'warning', industryCode: 'ACCOM', metricValue: 6.9, threshold: 6.5,
+      title: 'Accommodation & Food: Kiosk Ordering and AI Scheduling Reducing Headcount (6.9/10)',
+      message: 'McDonald\'s, Tim Hortons, and major Vancouver restaurant chains have deployed ordering kiosks across 60%+ of locations. AI scheduling tools (Homebase, 7shifts) are reducing overstaffing. Robotic food prep (Flippy by Miso Robotics) is in pilot at select locations. Counter attendants and kitchen helpers bear the brunt.',
+      evidence: JSON.stringify([
+        { label: 'Current employment', value: '107,800 workers', source: 'StatCan 14-10-0467, Feb 2026' },
+        { label: 'Average hourly wage', value: '$25.11/hr (Sales & service, BC)', source: 'StatCan 14-10-0417, 2025' },
+        { label: 'Most vulnerable NOCs', value: 'Food counter attendants (65200, $16.75/hr), Food servers (65201, $16.75/hr)', source: 'NOC 2021' },
+        { label: 'Kiosk adoption', value: '~60% of major QSR chains in Vancouver now have self-order kiosks', source: 'Industry observation' },
+        { label: 'AI tools in use', value: 'Toast POS (automated ordering), 7shifts/Homebase (AI scheduling), Miso Robotics Flippy (food prep pilot)', source: 'Industry analysis' },
+      ]),
+      recommendations: JSON.stringify([
+        { type: 'retraining', title: 'Health Care Assistant Certificate', provider: 'BCIT', duration: '6-8 months', cost: '$4,000-$6,000 (may be funded via HCAP)', rationale: 'Food service workers have stamina, people skills, and shift tolerance. Healthcare is Vancouver\'s fastest-growing sector with severe labour shortages. Wage jump: $16.75 → $24.50/hr.' },
+        { type: 'retraining', title: 'BladeRunners Program', provider: 'WorkBC', duration: 'Varies', cost: 'Free', rationale: 'For younger workers (15-30) in food service — transition to construction trades which have strong demand and low automation risk.' },
+        { type: 'funding', title: 'StrongerBC Future Skills Grant', provider: 'BC Government', cost: 'Up to $3,500', rationale: 'Covers certificate programs at BCIT, Langara, VCC for displaced hospitality workers.' },
+      ]),
+    },
+    {
+      cityId, type: 'risk_threshold', severity: 'warning', industryCode: 'TRANSP', metricValue: 6.5, threshold: 6.5,
+      title: 'Transportation: Port Automation and Delivery Robotics on the Horizon (6.5/10)',
+      message: 'The Port of Vancouver is piloting automated container handling. Amazon and FedEx are testing autonomous delivery in BC. While full autonomous trucking is 5-10 years away in Canada, warehouse automation at distribution centres is already reducing logistics headcount. TransLink is also exploring autonomous bus pilots.',
+      evidence: JSON.stringify([
+        { label: 'Current employment', value: '97,000 workers', source: 'StatCan 14-10-0467, Feb 2026' },
+        { label: 'Employment range in period', value: '92,700 (Sep 2025) to 107,700 (Mar 2025)', source: 'StatCan 14-10-0467' },
+        { label: 'Most vulnerable NOC', value: 'Transport truck drivers (73300) — 26,000 est. in Vancouver, median $26/hr', source: 'NOC 2021' },
+        { label: 'Autonomous vehicle timeline', value: 'Level 4 trucking: 2028-2032 in Canada (Torc Robotics, Aurora Innovation, Kodiak)', source: 'Industry projections' },
+        { label: 'Port automation', value: 'Port of Vancouver Global Container Terminals semi-automated; DP World exploring full automation', source: 'Port of Vancouver 2025 report' },
+      ]),
+      recommendations: JSON.stringify([
+        { type: 'retraining', title: 'Electrical Apprenticeship', provider: 'BCIT', duration: '4 years', cost: '$600/level', rationale: 'EV infrastructure buildout needs electricians. Transport workers understand vehicle systems. Red Seal credential, $35+/hr.' },
+        { type: 'retraining', title: 'Low-Carbon Building Courses', provider: 'Douglas College', duration: 'Varies', cost: '$200-$3,000', rationale: 'Green building and energy retrofit sectors need workers with physical skills. Natural transition from transport/logistics.' },
+        { type: 'policy', title: 'Recommend: 5-Year Transport Transition Plan', rationale: 'Partner with TransLink and Port of Vancouver to map autonomous deployment timelines and pre-position retraining pipelines 2-3 years ahead of displacement.' },
+      ]),
+    },
+    {
+      cityId, type: 'employment_decline', severity: 'warning', industryCode: 'TRADE', metricValue: -9.8, threshold: -5.0,
+      title: 'Retail Employment Down 9.8% in 10 Months — Fastest Decline in Vancouver',
+      message: 'Wholesale & retail trade lost 25,400 jobs between March 2025 and February 2026 — the steepest decline of any sector in Vancouver. This matches the pattern predicted by AI displacement models and correlates with accelerated self-checkout deployment and e-commerce growth in Metro Vancouver.',
+      evidence: JSON.stringify([
+        { label: 'March 2025 employment', value: '259,000', source: 'StatCan 14-10-0467' },
+        { label: 'February 2026 employment', value: '233,600', source: 'StatCan 14-10-0467' },
+        { label: 'Jobs lost', value: '25,400 (-9.8%)', source: 'Calculated from StatCan data' },
+        { label: 'Monthly trend', value: 'Consistent decline every month since June 2025 (from 253,500)', source: 'StatCan 14-10-0467' },
+        { label: 'Comparison: BC average hourly wage change', value: 'Sales & service wages rose from $23.37 (2023) to $25.11 (2025) — automation partly driven by wage increases', source: 'StatCan 14-10-0417' },
+      ]),
+      recommendations: JSON.stringify([
+        { type: 'immediate', title: 'Activate WorkBC Employment Readiness Services', rationale: 'Free drop-in resume, interview, and career planning support at WorkBC Centres. Immediate triage for newly displaced retail workers.' },
+        { type: 'retraining', title: 'Digital Marketing Certificate (BCIT)', provider: 'BCIT', duration: '6-9 months', cost: '$3,000-$4,500', rationale: 'Retail sales skills transfer to digital marketing. Growing demand, $33+/hr median.' },
+        { type: 'policy', title: 'Recommend: Retailer AI Impact Disclosure', rationale: 'Require large retailers (50+ employees) deploying automation to file 90-day advance workforce impact assessments with the city.' },
+      ]),
+    },
+    {
+      cityId, type: 'employment_decline', severity: 'info', industryCode: 'UTIL', metricValue: -43.0, threshold: -10.0,
+      title: 'Utilities Employment Collapsed 43% — Smart Grid Impact',
+      message: 'Vancouver utilities employment fell from 8,300 (Mar 2025) to 4,700 (Feb 2026). While the total number is small, the rate of decline is the most dramatic of any sector. Smart grid technology, remote monitoring systems, and automated meter reading have eliminated field positions.',
+      evidence: JSON.stringify([
+        { label: 'March 2025 employment', value: '8,300', source: 'StatCan 14-10-0467' },
+        { label: 'February 2026 employment', value: '4,700', source: 'StatCan 14-10-0467' },
+        { label: 'Jobs lost', value: '3,600 (-43.4%)', source: 'Calculated' },
+        { label: 'Technology drivers', value: 'BC Hydro smart meter rollout complete; FortisBC remote monitoring expansion', source: 'BC Hydro annual report' },
+        { label: 'Sector wage', value: '$31.71/hr average (Manufacturing & utilities, BC)', source: 'StatCan 14-10-0417' },
+      ]),
+      recommendations: JSON.stringify([
+        { type: 'retraining', title: 'Electrical Apprenticeship or Trades Discovery', provider: 'BCIT', duration: '20 weeks to 4 years', cost: '$600-$3,200', rationale: 'Utility workers have electrical/mechanical skills. Trades credentials provide portable, automation-resistant careers.' },
+        { type: 'info', title: 'Low total impact', rationale: 'Only 3,600 workers affected. Monitor but do not prioritize over retail (25,400) or business support (7,200) displacement.' },
+      ]),
+    },
+    {
+      cityId, type: 'unemployment_spike', severity: 'warning', industryCode: null, metricValue: 6.5, threshold: 6.0,
+      title: 'Unemployment Spiked to 6.5% in December 2025 — Highest in 12 Months',
+      message: 'Vancouver CMA unemployment rate hit 6.5% in December 2025, up from 5.8% in March. While it recovered to 5.8% by February 2026, the spike coincided with accelerated retail and administrative layoffs. The labour force grew (1,804,700 in Dec vs 1,787,900 in Mar) while employment didn\'t keep pace.',
+      evidence: JSON.stringify([
+        { label: 'Dec 2025 unemployment', value: '6.5% (117,800 unemployed)', source: 'StatCan 14-10-0460' },
+        { label: 'Mar 2025 unemployment', value: '5.8% (103,500 unemployed)', source: 'StatCan 14-10-0460' },
+        { label: 'Feb 2026 unemployment', value: '5.8% (103,000 unemployed) — recovered', source: 'StatCan 14-10-0460' },
+        { label: 'Labour force growth', value: '+16,800 workers (Mar-Dec 2025)', source: 'StatCan 14-10-0460' },
+        { label: 'Employment growth', value: '+2,600 jobs — far below labour force growth', source: 'StatCan 14-10-0460' },
+        { label: 'Structural concern', value: 'Labour force growing faster than employment — displacement may be masked by discouraged workers leaving the labour force', source: 'Analysis' },
+      ]),
+      recommendations: JSON.stringify([
+        { type: 'immediate', title: 'Expand WorkBC capacity in Vancouver', rationale: 'Unemployment spike means more workers need services. Ensure WorkBC Centres have capacity for increased walk-in volume, especially in retail-heavy areas (Metrotown, Pacific Centre corridor).' },
+        { type: 'funding', title: 'Accelerate Canada Training Credit awareness', provider: 'CRA', rationale: 'Many displaced workers don\'t know they have up to $5,000 in accumulated training credits. City should run awareness campaign.' },
+        { type: 'policy', title: 'Recommend: Monthly Displacement Monitoring Report', rationale: 'City should subscribe to this dashboard and publish a monthly workforce displacement update for council, matching StatCan data releases.' },
+      ]),
+    },
   ];
   for (const a of alertData) {
     await db.insert(alerts).values(a as any).onConflictDoNothing();

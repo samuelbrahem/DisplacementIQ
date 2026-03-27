@@ -142,13 +142,15 @@ export const retrainingPrograms = pgTable('retraining_programs', {
 export const alerts = pgTable('alerts', {
   id: serial('id').primaryKey(),
   cityId: integer('city_id').references(() => cities.id).notNull(),
-  type: varchar('type', { length: 32 }).notNull(), // 'risk_threshold' | 'employment_decline' | 'unemployment_spike'
-  severity: varchar('severity', { length: 16 }).notNull(), // 'critical' | 'warning' | 'info'
+  type: varchar('type', { length: 32 }).notNull(),
+  severity: varchar('severity', { length: 16 }).notNull(),
   title: varchar('title', { length: 512 }).notNull(),
   message: text('message').notNull(),
   industryCode: varchar('industry_code', { length: 16 }),
   metricValue: doublePrecision('metric_value'),
   threshold: doublePrecision('threshold'),
+  evidence: jsonb('evidence'),          // array of data points that triggered this alert
+  recommendations: jsonb('recommendations'), // array of specific actions / retraining programs
   isActive: boolean('is_active').default(true),
   createdAt: timestamp('created_at').defaultNow(),
   resolvedAt: timestamp('resolved_at'),

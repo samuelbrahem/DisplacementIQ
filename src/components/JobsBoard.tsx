@@ -4,9 +4,27 @@ import { fetchJobs, triggerJobFetch } from '../api';
 import { Briefcase, ExternalLink, MapPin, DollarSign, Search, RefreshCw, Globe, Building2 } from 'lucide-react';
 
 const sourceColors: Record<string, string> = {
-  themuse: 'bg-purple-500/20 text-purple-400',
+  linkedin: 'bg-blue-600/20 text-blue-400',
+  indeed: 'bg-purple-600/20 text-purple-400',
+  glassdoor: 'bg-emerald-600/20 text-emerald-400',
+  ziprecruiter: 'bg-cyan-600/20 text-cyan-400',
+  adzuna: 'bg-amber-500/20 text-amber-400',
+  themuse: 'bg-pink-500/20 text-pink-400',
   remoteok: 'bg-green-500/20 text-green-400',
-  jobbank: 'bg-blue-500/20 text-blue-400',
+  jobbank: 'bg-red-600/20 text-red-400',
+  jsearch: 'bg-gray-500/20 text-gray-400',
+};
+
+const sourceLabels: Record<string, string> = {
+  linkedin: 'LinkedIn',
+  indeed: 'Indeed',
+  glassdoor: 'Glassdoor',
+  ziprecruiter: 'ZipRecruiter',
+  adzuna: 'Adzuna',
+  themuse: 'The Muse',
+  remoteok: 'RemoteOK',
+  jobbank: 'Job Bank CA',
+  jsearch: 'JSearch',
 };
 
 export function JobsBoard() {
@@ -55,9 +73,13 @@ export function JobsBoard() {
           className="rounded-lg border border-white/[0.08] bg-surface-2 px-3 py-2.5 text-sm text-gray-300 outline-none"
         >
           <option value="all">All Sources</option>
+          <option value="linkedin">LinkedIn</option>
+          <option value="indeed">Indeed</option>
+          <option value="glassdoor">Glassdoor</option>
+          <option value="adzuna">Adzuna</option>
           <option value="themuse">The Muse</option>
           <option value="remoteok">RemoteOK</option>
-          <option value="jobbank">Job Bank Canada</option>
+          <option value="ziprecruiter">ZipRecruiter</option>
         </select>
         <button
           onClick={() => { setRemote(!remote); setPage(1); }}
@@ -96,7 +118,7 @@ export function JobsBoard() {
                   <div className="flex items-center gap-2">
                     <h4 className="text-sm font-medium text-white truncate">{job.title}</h4>
                     <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${sourceColors[job.source] || 'bg-gray-500/20 text-gray-400'}`}>
-                      {job.source}
+                      {sourceLabels[job.source] || job.source}
                     </span>
                     {job.remote && <span className="rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-medium text-green-400">Remote</span>}
                   </div>

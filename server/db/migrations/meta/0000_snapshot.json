@@ -1,5 +1,5 @@
 {
-  "id": "d553716f-110a-4ae5-81a8-109ba97b81dd",
+  "id": "9f332100-76b6-45aa-9159-c9093e694639",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -59,6 +59,18 @@
         "threshold": {
           "name": "threshold",
           "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "evidence": {
+          "name": "evidence",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recommendations": {
+          "name": "recommendations",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
